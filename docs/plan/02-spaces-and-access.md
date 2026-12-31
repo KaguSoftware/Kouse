@@ -10,18 +10,18 @@ A "space" is a home now and a company later. Everything belongs to one.
 - Build: emailed one-time code, sign-out, session kept on the phone.
 - Done when: a new person can sign up and reopen the app still signed in; signing out clears the data saved on the phone.
 
-### [ ] ACC-02 Core tables [database]
+### [x] ACC-02 Core tables [database]
 - Needs: FND-03
 - Assumes: Q2, Q3, S1
 - Build: `spaces` (home or company, currency, time zone, plan), `people` (with a role and an optional login), `files`, `reminders`, `activity`. Every table has `id`, `space_id`, `created_by`, `created_at`, `updated_at`, `deleted_at`, and `visibility` where a record can be private.
 - Done when: the migrations apply from zero and a client cannot change a space's plan.
-- Status: built, with `invites` and `scans` as well. Tick when the database check has passed on a pull request.
+- Status: built, with `invites` and `scans` as well.
 
-### [ ] ACC-03 Access rules and role tests [database]
+### [x] ACC-03 Access rules and role tests [database]
 - Needs: ACC-02, FND-04
 - Build: one indexed function listing the signed-in person's spaces, used by every rule. A test harness that runs each table against owner, adult, child, accountant and an outsider. Private file storage with links that expire.
 - Done when: an outsider can read, write and download nothing; a private record is invisible to other members; new tables can be added to the tests in a few lines.
-- Status: built: `supabase/tests/`. Tick when the database check has passed on a pull request.
+- Status: built: `supabase/tests/`.
 
 ### [ ] ACC-04 Create, switch and set up homes
 - Needs: ACC-01, ACC-03

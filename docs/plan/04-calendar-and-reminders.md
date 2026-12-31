@@ -2,11 +2,11 @@
 
 Step done when: a reminder arrives once, on time, on both phones, including across a clock change.
 
-### [ ] CAL-01 Calendar tables
+### [x] CAL-01 Calendar tables
 - Needs: ACC-03, FND-11
 - Build: `events` (time, zone, repeat rule, who it is for), `event_changes` (one moved or skipped date), `checklist_items`.
 - Done when: access tests pass for every role (a child can see events).
-- Status: built. Tick when the database check has passed on a pull request.
+- Status: built.
 
 ### [ ] CAL-02 Events and birthdays
 - Needs: CAL-01, ACC-06, FND-07

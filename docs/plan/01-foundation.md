@@ -16,17 +16,17 @@ Start with the newest stable Expo version on the day the project is created, and
 - Done when: a deliberate cross-module import fails the lint check.
 - Status: done. `eslint.config.js` holds the borders, and `tests/borders.test.ts` proves that forbidden imports fail.
 
-### [ ] FND-03 Local and test databases [scaffold]
+### [x] FND-03 Local and test databases [scaffold]
 - Needs: FND-01
 - Assumes: S2
 - Build: Supabase local setup with migrations in the repository, generated database types, and an example environment file with no real keys.
 - Done when: one command creates the local database from zero, and another regenerates the types.
 
-### [ ] FND-04 Automatic checks on every change [scaffold]
+### [x] FND-04 Automatic checks on every change [scaffold]
 - Needs: FND-02, FND-03
 - Build: CI running `npm run check` (type check, lint, unit tests) and, as [database] work, the database tests. The build fails if any table has no access rule.
 - Done when: a pull request shows the checks, and a table added without an access rule turns them red.
-- Status: the workflows are written. Tick when a pull request has shown them.
+- Status: done. Both workflows pass on GitHub, and `supabase/tests/01_every_table.test.sql` fails if a table has no access rules.
 
 ### [ ] FND-05 Turkish and English text [scaffold]
 - Needs: FND-01
