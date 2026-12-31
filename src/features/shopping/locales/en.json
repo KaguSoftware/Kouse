@@ -1,0 +1,14 @@
+{
+  "title": "Shopping",
+  "emptyTitle": "Nothing here yet",
+  "emptyBody": "Make a list and share it with your home.",
+  "noSpaceTitle": "No home chosen",
+  "noSpaceBody": "Choose a home to see its lists.",
+  "newList": "New list",
+  "offlineTitle": "No connection",
+  "offlineBody": "Your lists will appear when you are online again.",
+  "errorTitle": "The lists could not be loaded",
+  "retry": "Try again",
+  "waiting_one": "{{count}} change is waiting to be sent",
+  "waiting_other": "{{count}} changes are waiting to be sent"
+}

@@ -1,0 +1,8 @@
+{
+  "home": "Ana sayfa",
+  "homeEmptyTitle": "Haftan burada olacak",
+  "homeEmptyBody": "Ödenecekler, planlar ve alınacaklar tek yerde.",
+  "errorTitle": "Bir şeyler ters gitti",
+  "errorBody": "Kaydettiğin hiçbir şey kaybolmadı. Sorun kaydedildi.",
+  "retry": "Tekrar dene"
+}

@@ -1,10 +1,11 @@
 {
   "name": "kouse",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@react-native-community/netinfo": "12.0.1",
     "@supabase/supabase-js": "^2.121.0",
+    "@tanstack/query-async-storage-persister": "^5.109.0",
     "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-query-persist-client": "^5.109.0",
     "expo": "~58.1.5",
@@ -21,20 +22,18 @@
     "expo-system-ui": "~58.0.7",
     "i18next": "^27.2.17",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
     "react-i18next": "^18.0.5",
     "react-native": "0.88.2",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
-    "react-native-web": "~0.21.4",
-    "react-native-worklets": "0.13.3",
-    "zod": "^4.6.7"
+    "react-native-worklets": "0.13.3"
   },
   "devDependencies": {
     "@testing-library/react-native": "^14.2.0",
     "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.8",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
@@ -56,10 +55,21 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript --local --schema public > src/core/data/database.types.ts"
+    "db:types": "supabase gen types typescript --local --schema public > src/core/data/database.types.ts",
+    "test:server": "jest --config jest.server.config.js"
   },
   "private": true,
   "engines": {
     "node": ">=22"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "setupFiles": [
+      "./jest.setup.ts"
+    ],
+    "moduleNameMapper": {
+      "^@/assets/(.*)$": "<rootDir>/assets/$1",
+      "^@/(.*)$": "<rootDir>/src/$1"
+    }
   }
 }

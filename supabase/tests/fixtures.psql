@@ -1,0 +1,43 @@
+-- Shared by every test: \ir fixtures.psql right after begin. Everything is rolled back.
+create extension if not exists pgtap with schema extensions;
+create schema tests;
+grant usage on schema tests to authenticated, anon;
+
+-- Start empty, whatever sample data is loaded.
+truncate public.spaces cascade;
+delete from auth.users;
+
+-- People: a home with every role, and an outsider with a home of their own.
+create function tests.uid(who text) returns uuid language sql immutable as
+  $$ select md5('user ' || who)::uuid $$;
+create function tests.id(what text) returns uuid language sql immutable as
+  $$ select md5(what)::uuid $$;
+
+-- Become someone. tests.become(null) goes back to the test runner.
+create function tests.become(who text) returns void language plpgsql as $$
+begin
+  if who is null then
+    perform set_config('role', 'postgres', true), set_config('request.jwt.claims', '', true);
+  elsif who = 'anon' then
+    perform set_config('role', 'anon', true), set_config('request.jwt.claims', '{"role":"anon"}', true);
+  else
+    perform set_config('role', 'authenticated', true),
+      set_config('request.jwt.claims',
+        json_build_object('sub', tests.uid(who), 'role', 'authenticated')::text, true);
+  end if;
+end $$;
+
+insert into auth.users (id, email)
+select tests.uid(who), who || '@example.com'
+from unnest('{owner,adult,child,accountant,outsider}'::text[]) who;
+
+insert into public.spaces (id, name, currency, time_zone, created_by) values
+  (tests.id('home'), 'Home', 'TRY', 'Europe/Istanbul', tests.uid('owner')),
+  (tests.id('other home'), 'Other home', 'EUR', 'Europe/Berlin', tests.uid('outsider'));
+
+insert into public.people (id, space_id, user_id, role, name, created_by)
+select tests.id('person ' || who), tests.id('home'), tests.uid(who),
+  who::public.person_role, who, tests.uid('owner')
+from unnest('{owner,adult,child,accountant}'::text[]) who;
+insert into public.people (id, space_id, user_id, role, name) values
+  (tests.id('person outsider'), tests.id('other home'), tests.uid('outsider'), 'owner', 'outsider');
