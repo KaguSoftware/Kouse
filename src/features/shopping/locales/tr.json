@@ -1,0 +1,14 @@
+{
+  "title": "Alışveriş",
+  "emptyTitle": "Henüz bir şey yok",
+  "emptyBody": "Bir liste oluştur ve evinle paylaş.",
+  "noSpaceTitle": "Ev seçilmedi",
+  "noSpaceBody": "Listeleri görmek için bir ev seç.",
+  "newList": "Yeni liste",
+  "offlineTitle": "Bağlantı yok",
+  "offlineBody": "Tekrar bağlandığında listelerin görünecek.",
+  "errorTitle": "Listeler yüklenemedi",
+  "retry": "Tekrar dene",
+  "waiting_one": "{{count}} değişiklik gönderilmeyi bekliyor",
+  "waiting_other": "{{count}} değişiklik gönderilmeyi bekliyor"
+}
