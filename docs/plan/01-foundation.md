@@ -46,7 +46,7 @@ Start with the newest stable Expo version on the day the project is created, and
 - Assumes: S3, S4
 - Build: screens never call the database directly. A data layer on TanStack Query keeps the last viewed data on the phone and a list of unsent changes. IDs are created on the phone.
 - Done when: with the network off, a saved screen still shows, and a change made offline is sent once when the network returns, including after the app was closed.
-- Status: built, and tested with a stand-in for the server. Still to do: the airplane-mode check on a real phone, once people can sign in (ACC-01). See the end of [offline.md](../architecture/offline.md) for what is not built.
+- Status: built, and tested, also against the local database (`npm run test:server`). Still to do: the airplane-mode check on a real phone, once people can sign in (ACC-01). See the end of [offline.md](../architecture/offline.md) for what is not built.
 
 ### [ ] FND-08 Error tracking and action IDs [scaffold]
 - Needs: FND-01

@@ -35,3 +35,11 @@ test('ignores other tables, and a sent insert is not shown twice', () => {
   expect(withUnsent(rows, [write('a', 'insert', '9', {})], 'other', {})).toHaveLength(2);
   expect(withUnsent(rows, [write('a', 'insert', '1', {})], 'items', {})).toHaveLength(2);
 });
+
+test('a function call can show its result before it is sent, without touching updated_at', () => {
+  const tick: Write = {
+    v: 1, op: 'call', actionId: 'a', at: 'now', spaceId: 's', fn: 'tick_item', args: {},
+    shows: { table: 'items', id: '1', values: { done: true } },
+  };
+  expect(withUnsent(rows, [tick], 'items', {})[0]).toEqual({ ...rows[0], done: true });
+});

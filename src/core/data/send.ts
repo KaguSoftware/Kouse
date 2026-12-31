@@ -18,7 +18,7 @@ export async function sendWrite(client: SupabaseClient, write: Write): Promise<A
 
   const { table, id, spaceId, values } = write;
   const findCurrent = async () => {
-    const columns = [...new Set([...write.columns.split(','), ...Object.keys(values)])].join(',');
+    const columns = [...new Set([...write.columns.split(','), ...Object.keys(values), 'deleted_at'])].join(',');
     const result = await client.from(table).select(columns).eq('id', id).eq('space_id', spaceId).maybeSingle();
     if (result.error) throw toDataError(result);
     return result.data as AnyRow | null;
@@ -33,7 +33,7 @@ export async function sendWrite(client: SupabaseClient, write: Write): Promise<A
     throw toDataError(result);
   }
 
-  let update = client.from(table).update(values).eq('id', id).eq('space_id', spaceId);
+  let update = client.from(table).update(values).eq('id', id).eq('space_id', spaceId).is('deleted_at', null);
   if (write.base !== null) update = update.eq('updated_at', write.base);
 
   const result = await update.select(write.columns).setHeader(...header).maybeSingle();

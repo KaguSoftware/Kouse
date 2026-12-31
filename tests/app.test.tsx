@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { act, renderRouter, screen } from 'expo-router/testing-library';
-import i18next from 'i18next';
+import { changeLanguage } from 'i18next';
 
 // The saved copy sets timers that last for days.
 beforeEach(() => jest.useFakeTimers());
@@ -9,7 +9,7 @@ test('the app starts on Home, and every tab opens in both languages', async () =
   await renderRouter('./src/app');
   expect(await screen.findByText('Your week will be here')).toBeTruthy();
 
-  await act(async () => void (await i18next.changeLanguage('tr')));
+  await act(async () => void (await changeLanguage('tr')));
   expect(await screen.findByText('Haftan burada olacak')).toBeTruthy();
 
   for (const [path, text] of [

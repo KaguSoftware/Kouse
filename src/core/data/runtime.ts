@@ -47,17 +47,24 @@ export const outbox = new Outbox({
 
 /** Adds a sent change to the saved lists at once, then fetches them again when nothing is waiting. */
 function putInSavedCopy(write: Write, row: AnyRow | null) {
-  if (write.op !== 'call') {
-    const { id, op, spaceId, table } = write;
+  const { spaceId } = write;
+  const change = write.op !== 'call' ? write : write.shows && { ...write.shows, op: 'update' as const };
+  if (change) {
+    const { id, op, table } = change;
     for (const [key] of queryClient.getQueriesData({ queryKey: recordsKey(spaceId, table) })) {
       const filter = key[3] as Filter;
       queryClient.setQueryData<InfiniteData<Page>>(key, (saved) => {
         if (!saved) return saved;
-        const stays = row !== null && op !== 'remove' && matches(row, filter);
+        const values = write.op === 'call' ? change.values : row;
+        const stays = (merged: Record<string, unknown>) => values !== null && op !== 'remove' && matches(merged, filter);
         const pages = saved.pages.map((page) =>
-          page.flatMap((old) => (old.id !== id ? [old] : stays ? [{ ...old, ...row }] : [])),
+          page.flatMap((old) => {
+            if (old.id !== id) return [old];
+            const merged = { ...old, ...values };
+            return stays(merged) ? [merged] : [];
+          }),
         );
-        if (op === 'insert' && stays && !pages.some((page) => page.some((old) => old.id === id))) {
+        if (op === 'insert' && row && stays(row) && !pages.some((page) => page.some((old) => old.id === id))) {
           pages[0] = [row, ...(pages[0] ?? [])];
         }
         return { ...saved, pages };
@@ -65,7 +72,7 @@ function putInSavedCopy(write: Write, row: AnyRow | null) {
     }
   }
   const isLast = outbox.getState().waiting.length === 1;
-  if (isLast || write.op === 'call') void queryClient.invalidateQueries({ queryKey: recordsKey(write.spaceId) });
+  if (isLast || write.op === 'call') void queryClient.invalidateQueries({ queryKey: recordsKey(spaceId) });
 }
 
 export async function clearPhone() {

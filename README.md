@@ -32,6 +32,7 @@ On a real phone, use your computer's network address in `.env.local` instead of 
 | `npm run bundle` | Puts both apps together, to prove that they build |
 | `npm run db:reset` | Rebuilds the local database from the migrations |
 | `npm run db:test` | Tests the access rules |
+| `npm run test:server` | Tests the app's saving and loading against the local database |
 | `npm run db:types` | Writes the database types after a schema change |
 
 Add packages with `npx expo install <package>`, which picks the version that fits this Expo release.

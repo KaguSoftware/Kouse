@@ -21,6 +21,10 @@ export type RowOf<T extends RecordTable> = Shape<T>['row'] & RecordBase;
 export type NewValuesOf<T extends RecordTable> = Omit<Shape<T>['insert'], Managed>;
 export type ChangesOf<T extends RecordTable> = Omit<Shape<T>['update'], Managed>;
 
+type Functions = Database['public']['Functions'];
+export type FunctionName = keyof Functions & string;
+export type ArgsOf<F extends FunctionName> = Functions[F] extends { Args: infer Args } ? Args : never;
+
 /** A row whose table isn't known, as the shared code sees it. */
 export type AnyRow = Record<string, unknown> & { id: string; updated_at: string };
 
@@ -46,7 +50,13 @@ export type Write = {
       /** The `updated_at` the person saw, or null when the last change simply wins. */
       base: string | null;
     }
-  | { op: 'call'; fn: string; args: Record<string, unknown> }
+  | {
+      op: 'call';
+      fn: string;
+      args: Record<string, unknown>;
+      /** What the person should see until it is sent. */
+      shows?: { table: string; id: string; values: Record<string, unknown> };
+    }
 );
 
 export type FailedWrite = {
