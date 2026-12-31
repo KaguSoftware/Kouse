@@ -105,45 +105,45 @@ create index on public.reminders (space_id, person_id);
 
 select private.setup_table('public.events');
 create policy "family reads" on public.events for select to authenticated
-  using (space_id in (select private.my_space_ids('calendar', 'read')));
+  using (space_id = any (array(select private.my_space_ids('calendar', 'read'))));
 create policy "adults add" on public.events for insert to authenticated
-  with check (space_id in (select private.my_space_ids('calendar', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('calendar', 'write'))));
 create policy "adults change" on public.events for update to authenticated
-  using (space_id in (select private.my_space_ids('calendar', 'write')))
-  with check (space_id in (select private.my_space_ids('calendar', 'write')));
+  using (space_id = any (array(select private.my_space_ids('calendar', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('calendar', 'write'))));
 create policy "private stays private" on public.events as restrictive for all to authenticated
   using (visibility = 'space' or created_by = (select auth.uid()));
 
 select private.setup_table('public.event_changes');
 create policy "family reads" on public.event_changes for select to authenticated
-  using (space_id in (select private.my_space_ids('calendar', 'read')));
+  using (space_id = any (array(select private.my_space_ids('calendar', 'read'))));
 create policy "adults add" on public.event_changes for insert to authenticated
-  with check (space_id in (select private.my_space_ids('calendar', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('calendar', 'write'))));
 create policy "adults change" on public.event_changes for update to authenticated
-  using (space_id in (select private.my_space_ids('calendar', 'write')))
-  with check (space_id in (select private.my_space_ids('calendar', 'write')));
+  using (space_id = any (array(select private.my_space_ids('calendar', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('calendar', 'write'))));
 create policy "follows its event" on public.event_changes as restrictive for all to authenticated
   using (exists (select 1 from public.events e where e.id = event_id));
 
 select private.setup_table('public.checklist_items');
 create policy "family reads" on public.checklist_items for select to authenticated
-  using (space_id in (select private.my_space_ids('calendar', 'read')));
+  using (space_id = any (array(select private.my_space_ids('calendar', 'read'))));
 create policy "adults add" on public.checklist_items for insert to authenticated
-  with check (space_id in (select private.my_space_ids('calendar', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('calendar', 'write'))));
 create policy "adults change" on public.checklist_items for update to authenticated
-  using (space_id in (select private.my_space_ids('calendar', 'write')))
-  with check (space_id in (select private.my_space_ids('calendar', 'write')));
+  using (space_id = any (array(select private.my_space_ids('calendar', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('calendar', 'write'))));
 create policy "follows its event" on public.checklist_items as restrictive for all to authenticated
   using (exists (select 1 from public.events e where e.id = event_id));
 
 select private.setup_table('public.reminders', '{next_at}');
 create policy "family reads" on public.reminders for select to authenticated
-  using (space_id in (select private.my_space_ids('calendar', 'read')));
+  using (space_id = any (array(select private.my_space_ids('calendar', 'read'))));
 create policy "adults add" on public.reminders for insert to authenticated
-  with check (space_id in (select private.my_space_ids('calendar', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('calendar', 'write'))));
 create policy "adults change" on public.reminders for update to authenticated
-  using (space_id in (select private.my_space_ids('calendar', 'write')))
-  with check (space_id in (select private.my_space_ids('calendar', 'write')));
+  using (space_id = any (array(select private.my_space_ids('calendar', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('calendar', 'write'))));
 create policy "follows its event or bill" on public.reminders as restrictive for all to authenticated
   using (
     exists (select 1 from public.events e where e.id = event_id)

@@ -33,12 +33,12 @@ create index on public.purchases (space_id, list_item_id);
 
 select private.setup_table('public.purchases');
 create policy "adults and accountants read" on public.purchases for select to authenticated
-  using (space_id in (select private.my_space_ids('money', 'read')));
+  using (space_id = any (array(select private.my_space_ids('money', 'read'))));
 create policy "adults add" on public.purchases for insert to authenticated
-  with check (space_id in (select private.my_space_ids('money', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('money', 'write'))));
 create policy "adults change" on public.purchases for update to authenticated
-  using (space_id in (select private.my_space_ids('money', 'write')))
-  with check (space_id in (select private.my_space_ids('money', 'write')));
+  using (space_id = any (array(select private.my_space_ids('money', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('money', 'write'))));
 create policy "follows its scan and entry" on public.purchases
   as restrictive for all to authenticated
   using (

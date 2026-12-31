@@ -1,0 +1,35 @@
+name: Database
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DO_NOT_TRACK: 1
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Builds the database from the migrations and sample data. Only what the tests need.
+      - run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,mailpit,postgres-meta
+      - run: npm run db:test
+      - run: npx supabase db lint --level warning --fail-on warning
+      - name: The generated types match the migrations
+        run: |
+          npm run --silent db:types
+          git diff --exit-code src/core/data/database.types.ts

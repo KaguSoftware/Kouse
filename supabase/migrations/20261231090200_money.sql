@@ -113,43 +113,43 @@ create trigger check_file_link before insert or update on public.entries
 
 select private.setup_table('public.categories');
 create policy "adults and accountants read" on public.categories for select to authenticated
-  using (space_id in (select private.my_space_ids('money', 'read')));
+  using (space_id = any (array(select private.my_space_ids('money', 'read'))));
 create policy "adults add" on public.categories for insert to authenticated
-  with check (space_id in (select private.my_space_ids('money', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('money', 'write'))));
 create policy "adults change" on public.categories for update to authenticated
-  using (space_id in (select private.my_space_ids('money', 'write')))
-  with check (space_id in (select private.my_space_ids('money', 'write')));
+  using (space_id = any (array(select private.my_space_ids('money', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('money', 'write'))));
 
 select private.setup_table('public.bills');
 create policy "adults and accountants read" on public.bills for select to authenticated
-  using (space_id in (select private.my_space_ids('money', 'read')));
+  using (space_id = any (array(select private.my_space_ids('money', 'read'))));
 create policy "adults add" on public.bills for insert to authenticated
-  with check (space_id in (select private.my_space_ids('money', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('money', 'write'))));
 create policy "adults change" on public.bills for update to authenticated
-  using (space_id in (select private.my_space_ids('money', 'write')))
-  with check (space_id in (select private.my_space_ids('money', 'write')));
+  using (space_id = any (array(select private.my_space_ids('money', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('money', 'write'))));
 create policy "private stays private" on public.bills as restrictive for all to authenticated
   using (visibility = 'space' or created_by = (select auth.uid()));
 
 select private.setup_table('public.bill_changes');
 create policy "adults and accountants read" on public.bill_changes for select to authenticated
-  using (space_id in (select private.my_space_ids('money', 'read')));
+  using (space_id = any (array(select private.my_space_ids('money', 'read'))));
 create policy "adults add" on public.bill_changes for insert to authenticated
-  with check (space_id in (select private.my_space_ids('money', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('money', 'write'))));
 create policy "adults change" on public.bill_changes for update to authenticated
-  using (space_id in (select private.my_space_ids('money', 'write')))
-  with check (space_id in (select private.my_space_ids('money', 'write')));
+  using (space_id = any (array(select private.my_space_ids('money', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('money', 'write'))));
 create policy "follows its bill" on public.bill_changes as restrictive for all to authenticated
   using (exists (select 1 from public.bills b where b.id = bill_id));
 
 select private.setup_table('public.entries');
 create policy "adults and accountants read" on public.entries for select to authenticated
-  using (space_id in (select private.my_space_ids('money', 'read')));
+  using (space_id = any (array(select private.my_space_ids('money', 'read'))));
 create policy "adults add" on public.entries for insert to authenticated
-  with check (space_id in (select private.my_space_ids('money', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('money', 'write'))));
 create policy "adults change" on public.entries for update to authenticated
-  using (space_id in (select private.my_space_ids('money', 'write')))
-  with check (space_id in (select private.my_space_ids('money', 'write')));
+  using (space_id = any (array(select private.my_space_ids('money', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('money', 'write'))));
 -- An entry of a private bill is hidden even if the entry itself was left visible to the space.
 create policy "private stays private" on public.entries as restrictive for all to authenticated
   using (

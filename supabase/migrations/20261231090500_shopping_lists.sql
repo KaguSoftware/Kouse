@@ -33,23 +33,23 @@ create index on public.list_items (space_id, list_id);
 
 select private.setup_table('public.lists');
 create policy "family reads" on public.lists for select to authenticated
-  using (space_id in (select private.my_space_ids('shopping', 'read')));
+  using (space_id = any (array(select private.my_space_ids('shopping', 'read'))));
 create policy "adults add" on public.lists for insert to authenticated
-  with check (space_id in (select private.my_space_ids('shopping', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('shopping', 'write'))));
 create policy "adults change" on public.lists for update to authenticated
-  using (space_id in (select private.my_space_ids('shopping', 'write')))
-  with check (space_id in (select private.my_space_ids('shopping', 'write')));
+  using (space_id = any (array(select private.my_space_ids('shopping', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('shopping', 'write'))));
 create policy "private stays private" on public.lists as restrictive for all to authenticated
   using (visibility = 'space' or created_by = (select auth.uid()));
 
 select private.setup_table('public.list_items');
 create policy "family reads" on public.list_items for select to authenticated
-  using (space_id in (select private.my_space_ids('shopping', 'read')));
+  using (space_id = any (array(select private.my_space_ids('shopping', 'read'))));
 create policy "adults add" on public.list_items for insert to authenticated
-  with check (space_id in (select private.my_space_ids('shopping', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('shopping', 'write'))));
 create policy "adults change" on public.list_items for update to authenticated
-  using (space_id in (select private.my_space_ids('shopping', 'write')))
-  with check (space_id in (select private.my_space_ids('shopping', 'write')));
+  using (space_id = any (array(select private.my_space_ids('shopping', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('shopping', 'write'))));
 create policy "follows its list" on public.list_items as restrictive for all to authenticated
   using (exists (select 1 from public.lists l where l.id = list_id));
 
@@ -63,7 +63,7 @@ begin
   set ticked_at = case when ticked then coalesce(i.ticked_at, now()) end
   from public.lists l
   where i.id = tick_item.item_id and l.id = i.list_id
-    and i.space_id in (select private.my_space_ids('shopping', 'tick'))
+    and i.space_id = any (array(select private.my_space_ids('shopping', 'tick')))
     and (l.visibility = 'space' or l.created_by = auth.uid())
   returning i.* into result;
   if not found then

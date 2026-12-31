@@ -50,12 +50,12 @@ create trigger check_file_link before insert or update on public.scans
 select private.setup_table('public.scans',
   '{status,attempts,result,error,model,input_tokens,output_tokens,cost_micros,entry_id,document_id}');
 create policy "adults and accountants read" on public.scans for select to authenticated
-  using (space_id in (select private.my_space_ids('money', 'read')));
+  using (space_id = any (array(select private.my_space_ids('money', 'read'))));
 create policy "adults add" on public.scans for insert to authenticated
-  with check (space_id in (select private.my_space_ids('money', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('money', 'write'))));
 create policy "adults change" on public.scans for update to authenticated
-  using (space_id in (select private.my_space_ids('money', 'write')))
-  with check (space_id in (select private.my_space_ids('money', 'write')));
+  using (space_id = any (array(select private.my_space_ids('money', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('money', 'write'))));
 create policy "private stays private" on public.scans as restrictive for all to authenticated
   using (
     created_by = (select auth.uid())

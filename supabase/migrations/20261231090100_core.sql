@@ -114,8 +114,9 @@ create type private.action as enum ('read', 'write', 'tick', 'manage');
 
 -- THE membership check, and the only place that says what each role may do.
 -- Every access rule uses it, always written as
---   space_id in (select private.my_space_ids('money', 'read'))
--- so Postgres runs it once per query and not once per row.
+--   space_id = any (array(select private.my_space_ids('money', 'read')))
+-- so Postgres runs it once per query, not once per row, and can use the space_id index.
+-- "in (select ...)" looks the same but reads every home's rows when rules are nested.
 create function private.my_space_ids(area private.area, action private.action)
 returns setof uuid
 language sql stable security definer set search_path = '' as $$
@@ -263,32 +264,32 @@ grant execute on function private.my_space_ids, private.can_read_record, private
 select private.setup_table('public.spaces', '{id,kind,plan}');
 revoke insert on public.spaces from authenticated; -- create_space() is the way in
 create policy "members read" on public.spaces for select to authenticated
-  using (id in (select private.my_space_ids('core', 'read')));
+  using (id = any (array(select private.my_space_ids('core', 'read'))));
 create policy "owners change" on public.spaces for update to authenticated
-  using (id in (select private.my_space_ids('core', 'manage')))
-  with check (id in (select private.my_space_ids('core', 'manage')));
+  using (id = any (array(select private.my_space_ids('core', 'manage'))))
+  with check (id = any (array(select private.my_space_ids('core', 'manage'))));
 
 select private.setup_table('public.people', '{user_id}');
 create policy "members read" on public.people for select to authenticated
-  using (space_id in (select private.my_space_ids('core', 'read')));
+  using (space_id = any (array(select private.my_space_ids('core', 'read'))));
 create policy "adults add, only owners add owners and accountants" on public.people
   for insert to authenticated
   with check (
-    space_id in (select private.my_space_ids('core', 'write'))
+    space_id = any (array(select private.my_space_ids('core', 'write')))
     and (role in ('adult', 'child')
-      or space_id in (select private.my_space_ids('core', 'manage')))
+      or space_id = any (array(select private.my_space_ids('core', 'manage'))))
   );
 create policy "owners change" on public.people for update to authenticated
-  using (space_id in (select private.my_space_ids('core', 'manage')))
-  with check (space_id in (select private.my_space_ids('core', 'manage')));
+  using (space_id = any (array(select private.my_space_ids('core', 'manage'))))
+  with check (space_id = any (array(select private.my_space_ids('core', 'manage'))));
 
 select private.setup_table('public.invites',
   '{id,space_id,person_id,token_hash,expires_at,accepted_at}');
 create policy "owners read" on public.invites for select to authenticated
-  using (space_id in (select private.my_space_ids('core', 'manage')));
+  using (space_id = any (array(select private.my_space_ids('core', 'manage'))));
 create policy "owners cancel" on public.invites for update to authenticated
-  using (space_id in (select private.my_space_ids('core', 'manage')))
-  with check (space_id in (select private.my_space_ids('core', 'manage')));
+  using (space_id = any (array(select private.my_space_ids('core', 'manage'))))
+  with check (space_id = any (array(select private.my_space_ids('core', 'manage'))));
 
 -- The rule that limits files to people who can see a record using them is in
 -- 20261231090800_files_access.sql, because it needs the module tables.
@@ -296,12 +297,12 @@ select private.setup_table('public.files');
 revoke update on public.files from authenticated;
 grant update (name, deleted_at) on public.files to authenticated;
 create policy "members read" on public.files for select to authenticated
-  using (space_id in (select private.my_space_ids('core', 'read')));
+  using (space_id = any (array(select private.my_space_ids('core', 'read'))));
 create policy "adults add" on public.files for insert to authenticated
-  with check (space_id in (select private.my_space_ids('core', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('core', 'write'))));
 create policy "adults change" on public.files for update to authenticated
-  using (space_id in (select private.my_space_ids('core', 'write')))
-  with check (space_id in (select private.my_space_ids('core', 'write')));
+  using (space_id = any (array(select private.my_space_ids('core', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('core', 'write'))));
 
 alter table public.activity enable row level security;
 revoke all on public.activity from anon, authenticated;
@@ -309,7 +310,7 @@ grant select on public.activity to authenticated;
 grant all on public.activity to service_role;
 create policy "whoever can read the record" on public.activity for select to authenticated
   using (
-    space_id in (select private.my_space_ids('core', 'read'))
+    space_id = any (array(select private.my_space_ids('core', 'read')))
     and private.can_read_record(table_name, record_id)
   );
 
@@ -353,7 +354,7 @@ declare
 begin
   select p.* into person from public.people p
   where p.id = create_invite.person_id and p.deleted_at is null
-    and p.space_id in (select private.my_space_ids('core', 'manage'));
+    and p.space_id = any (array(select private.my_space_ids('core', 'manage')));
   if not found then
     raise exception 'person_not_found' using errcode = '42501';
   end if;

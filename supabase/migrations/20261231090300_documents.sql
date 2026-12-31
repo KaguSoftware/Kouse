@@ -38,12 +38,12 @@ create trigger check_file_link before insert or update on public.documents
 
 select private.setup_table('public.documents');
 create policy "adults and accountants read" on public.documents for select to authenticated
-  using (space_id in (select private.my_space_ids('documents', 'read')));
+  using (space_id = any (array(select private.my_space_ids('documents', 'read'))));
 create policy "adults add" on public.documents for insert to authenticated
-  with check (space_id in (select private.my_space_ids('documents', 'write')));
+  with check (space_id = any (array(select private.my_space_ids('documents', 'write'))));
 create policy "adults change" on public.documents for update to authenticated
-  using (space_id in (select private.my_space_ids('documents', 'write')))
-  with check (space_id in (select private.my_space_ids('documents', 'write')));
+  using (space_id = any (array(select private.my_space_ids('documents', 'write'))))
+  with check (space_id = any (array(select private.my_space_ids('documents', 'write'))));
 -- Proof of a private payment is hidden even if the document itself was left visible to the space.
 create policy "private stays private" on public.documents as restrictive for all to authenticated
   using (
