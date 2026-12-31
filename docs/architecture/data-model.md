@@ -1,6 +1,6 @@
 # Data model
 
-Exact columns are in `supabase/migrations/`, and the app's types are generated from them. This page gives the meaning and the rules that hold across tables. Tables marked *later* are designed but not needed at launch. Tables marked **+** support the original plan and were added while writing these docs.
+Exact columns are in `supabase/migrations/`, and the app's types are generated from them. This page gives the meaning and the rules that hold across tables. Tables marked *later* are designed but not needed at launch. Tables marked **+** support the original plan and were added while writing these docs. All tables exist except those marked *later* or *with* a task.
 
 ## On every table
 
@@ -10,10 +10,12 @@ Exact columns are in `supabase/migrations/`, and the app's types are generated f
 | `space_id` | The space it belongs to. Never changes |
 | `created_by` | The login that created it, set by the server. Never changes, and becomes empty if that account is deleted |
 | `created_at`, `updated_at` | Set by the database. `updated_at` also detects edit conflicts, see [offline.md](offline.md) |
-| `deleted_at` | Set when deleted. The record is hidden for 30 days, then erased |
+| `deleted_at` | Set when deleted. The app hides the record for 30 days, then it is erased |
 | `visibility` | `space` or `private`, on anything that can be private |
 
-Exceptions: `spaces` is its own space. `devices` belongs to a login. A detail row, such as a list item, has no `visibility` and follows its parent.
+The app can't write `created_by`, `created_at` or `updated_at`: it has no right to those columns, so sending them is refused, not ignored.
+
+Exceptions: `spaces` is its own space. `devices` belongs to a login. `activity` can only be added to. A detail row, such as a list item, has no `visibility` and follows its parent, and a file follows the records that use it.
 
 ## Core
 
@@ -21,13 +23,13 @@ Exceptions: `spaces` is its own space. `devices` belongs to a login. A detail ro
 | --- | --- |
 | `spaces` | Type (home or company), name, currency, time zone, plan |
 | `people` | Everyone in a space, with a role. The login is optional, so a child or grandparent can be listed without one |
-| `files` | Private photos and PDFs: where stored, type, size, upload status, and the area that decides who may open it |
-| `reminders` | What it is about, who gets it, how long before, and the next time to send |
+| `files` | Private photos and PDFs: where stored, name, type, size. Seen by its uploader and by whoever can see a record that uses it |
+| `reminders` | The event or bill it is about, who gets it, how long before, and the next time to send, which only the server writes |
 | `activity` | Who changed what and when. Records which fields changed, never their values |
-| `scans` | The queue for reading photos: status, attempts, what was read, cost |
-| `invites` **+** | Hash of the link's code, role, expiry, used or cancelled |
-| `devices` **+** | A login's phones and their push addresses |
-| `reminder_deliveries` **+** | One row per reminder, date and phone, so nothing is sent twice |
+| `scans` | The queue for reading photos: status, attempts, what was read, cost, and what it became. The app adds the row, and only the server writes the rest |
+| `invites` **+** | Which listed person the link is for, hash of the link's code, expiry, used or cancelled |
+| `devices` **+** *with CAL-05* | A login's phones and their push addresses |
+| `reminder_deliveries` **+** *with CAL-06* | One row per reminder, date and phone, so nothing is sent twice |
 
 `scans` was listed under Shopping in the original plan. It sits in core because Documents uses the same queue, and Documents must not depend on Shopping.
 
@@ -81,19 +83,22 @@ Search covers these fields in Turkish and English. Turkish needs care: `I` pairs
 
 - A link within a space includes the space: the foreign key is on `(space_id, category_id)`, not `category_id` alone. Otherwise a row could point at another home's record.
 - Every foreign key has an index that starts with the column it is looked up by.
-- A file has one owner: a document or a scan. Do not share one file row between records.
+- A file is linked from an entry, a document or a scan. Attaching one needs the right to see it. If several records use a file, whoever can see one of them can open it.
 
 ## Functions that save across tables
 
 | Function | Belongs to | Does |
 | --- | --- | --- |
-| Create a space | Core | The space and its first owner |
-| Accept an invite | Core | Checks the code, joins the person, marks it used |
-| Pay a bill date | Money | Adds the entry and settles that date |
-| Confirm a scan (`confirm_scan`) | Shopping | Entry, purchases, photo link, ticked items |
-| Make private or shared | The record's module | The record together with its file, reminders and linked scan |
+| `create_space` | Core | The space and its first owner |
+| `create_invite` | Core | A link for one listed person. Replaces that person's older link |
+| `accept_invite` | Core | Checks the code, joins the person, marks it used |
+| `leave_space` | Core | Ends your own access. Refused for the last owner |
+| `tick_item` | Shopping | Ticks or unticks. The only change a child can make |
+| Confirm a scan (`confirm_scan`), *with SHP-07* | Shopping | Entry, purchases, photo link, ticked items |
 
-Each can safely run twice with the same input: the second run changes nothing and returns the same result. A resent request after a lost signal is normal.
+A function that saves something the person did offline must be safe to run twice with the same input: the second run changes nothing and returns the same result. A resent request after a lost signal is normal. Invites need a connection, so they are the exception: a used link is refused.
+
+Paying a bill date is a plain insert into `entries` with `bill_id` and `bill_date`. Making a record private is a plain update of `visibility`: the access rules hide its file, reminders, purchases, proof and activity with it, so nothing has to be kept in step.
 
 ## Deleting
 
@@ -108,3 +113,4 @@ Leaving a space and deleting an account are described in [access.md](access.md).
 - One migration per change, never edited once it has left your machine.
 - Older app versions stay on phones for months. Add new columns first, and remove old ones only when no supported version uses them.
 - Regenerate the types in the same change.
+- Step by step: [supabase/README.md](../../supabase/README.md).

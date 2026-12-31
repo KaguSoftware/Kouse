@@ -6,6 +6,7 @@ Step done when: a bill can be found and sent in two taps.
 - Needs: ACC-03
 - Build: `bills` (what repeats, stored as a rule), `entries` (real money in or out, who paid), `categories` (per space, with a starting set in both languages).
 - Done when: access tests pass for every role (children see no money) and amounts are whole numbers with a currency.
+- Status: tables and access tests are built. The starting set of categories is not.
 
 ### [ ] MON-02 Add and edit entries
 - Needs: MON-01, ACC-06, FND-06, FND-07
@@ -22,6 +23,7 @@ Step done when: a bill can be found and sent in two taps.
 - Assumes: S3
 - Build: one database function that records the entry and settles that date.
 - Done when: two people paying the same date at once produce one entry.
+- Status: no function was needed: a unique index allows one live entry per bill date. The app side is not built.
 
 ### [ ] MON-05 Monthly totals
 - Needs: MON-02
@@ -32,6 +34,7 @@ Step done when: a bill can be found and sent in two taps.
 - Needs: ACC-03, ACC-06, FND-07
 - Build: `documents` table (type, sender, date, period, amount, linked file and payment); photo or PDF upload into the space's private folder, photos shrunk first; fields typed by hand.
 - Done when: an upload interrupted by lost signal finishes later without duplicates, and another home cannot open the file even with its address.
+- Status: the table, the file storage and their access rules are built. The app side is not.
 
 ### [ ] DOC-02 Recent and search
 - Needs: DOC-01

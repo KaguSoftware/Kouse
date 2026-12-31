@@ -6,6 +6,7 @@ Step done when: scanning is checked on 100 real receipts, and lists survive airp
 - Needs: ACC-03, FND-07
 - Build: `lists` and `list_items`, one row per item. Add, tick, rename, remove.
 - Done when: access tests pass for every role (a child can see and tick).
+- Status: the tables, `tick_item` and their access tests are built.
 
 ### [ ] SHP-02 Live and offline
 - Needs: SHP-01

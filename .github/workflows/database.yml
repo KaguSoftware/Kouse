@@ -28,6 +28,8 @@ jobs:
       # Builds the database from the migrations and sample data. Only what the tests need.
       - run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,mailpit,postgres-meta
       - run: npm run db:test
+      # The app's own saving and loading, against this database.
+      - run: npm run test:server
       - run: npx supabase db lint --level warning --fail-on warning
       - name: The generated types match the migrations
         run: |
