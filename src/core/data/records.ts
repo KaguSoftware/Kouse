@@ -3,12 +3,11 @@ import { randomUUID } from 'expo-crypto';
 import { useMemo, useSyncExternalStore } from 'react';
 
 import { getClient } from './client';
-import { DataError, toDataError } from './errors';
+import type { DataError } from './errors';
+import { fetchPage, PAGE_SIZE } from './fetch-page';
 import { type Filter, withUnsent } from './overlay';
 import { outbox, type Page, queryClient, recordsKey } from './runtime';
-import type { AnyRow, ChangesOf, NewValuesOf, RecordBase, RecordTable, RowOf, Write } from './types';
-
-const PAGE_SIZE = 50;
+import type { ArgsOf, ChangesOf, FunctionName, NewValuesOf, RecordBase, RecordTable, RowOf, Write } from './types';
 
 type Options<T extends RecordTable, C extends keyof RowOf<T> & string> = {
   /** Only what the screens show. id, space_id, created_at and updated_at are always included. */
@@ -44,7 +43,7 @@ export function defineRecords<T extends RecordTable, C extends keyof RowOf<T> & 
         queryKey: [...recordsKey(spaceId, table), filter, orderBy, ascending],
         initialPageParam: 0,
         getNextPageParam: (last, _all, page) => (last.length < PAGE_SIZE ? undefined : page + 1),
-        queryFn: ({ pageParam, signal }) => fetchPage({ table, columns, spaceId, filter, orderBy, ascending }, pageParam, signal),
+        queryFn: ({ pageParam, signal }) => fetchPage(getClient(), { table, columns, spaceId, filter, orderBy, ascending }, pageParam, signal),
       });
       const { waiting } = useOutbox();
       const pages = query.data?.pages;
@@ -89,24 +88,6 @@ export function defineRecords<T extends RecordTable, C extends keyof RowOf<T> & 
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
-type PageRequest = { table: string; columns: string; spaceId: string; filter: Filter; orderBy: string; ascending: boolean };
-
-async function fetchPage({ table, columns, spaceId, filter, orderBy, ascending }: PageRequest, page: number, signal: AbortSignal) {
-  let query = getClient().from(table).select(columns).eq('space_id', spaceId).is('deleted_at', null);
-  for (const [column, value] of Object.entries(filter)) {
-    query = value === null ? query.is(column, null) : query.eq(column, value);
-  }
-  const from = page * PAGE_SIZE;
-  const result = await query
-    .order(orderBy, { ascending })
-    // A second order makes pages stable when two rows are equal.
-    .order('id')
-    .range(from, from + PAGE_SIZE - 1)
-    .abortSignal(signal);
-  if (result.error) throw toDataError(result);
-  return result.data as unknown as AnyRow[];
-}
-
 /** The changes that are waiting to be sent, and those that were refused and need a decision. */
 export function useOutbox() {
   return useSyncExternalStore(outbox.subscribe, outbox.getState);
@@ -121,8 +102,14 @@ export function discardFailed(actionId: string) {
 
 /**
  * Runs a database function that saves several things together. It waits for a signal like any other change, so the
- * function must be safe to run twice with the same input.
+ * function must be safe to run twice with the same input. Pass `shows` to let the person see the result at once.
  */
-export function callLater(spaceId: string, fn: string, args: Record<string, unknown>) {
-  outbox.add({ v: 1, op: 'call', actionId: randomUUID(), at: new Date().toISOString(), spaceId, fn, args });
+export function callLater<F extends FunctionName>(
+  spaceId: string,
+  fn: F,
+  args: ArgsOf<F>,
+  shows?: { table: RecordTable; id: string; values: Record<string, unknown> },
+) {
+  const values = args as Record<string, unknown>;
+  outbox.add({ v: 1, op: 'call', actionId: randomUUID(), at: new Date().toISOString(), spaceId, fn, args: values, shows });
 }

@@ -73,7 +73,8 @@ lists.remove(list);
 
 - `whenChangedByOthers` picks the column of the table above: `'ask'` or `'last-wins'`.
 - `useOutbox()` gives what is `waiting` and what has `failed`. A failed conflict holds both versions. Settle it with `retryFailed(actionId, { overwrite: true })` or `discardFailed(actionId)`.
-- `callLater()` queues a database function that saves several things together.
+- `callLater()` queues a database function, such as `tick_item`. Its last argument says what to show until it is sent.
+- `npm run test:server` proves the sending rules above against the real local database.
 - `ListsScreen` in `src/features/shopping` is the worked example of a screen.
 
 Not built yet: the screen that shows failed changes, live updates, photos waiting for upload, and clearing a space the person was removed from.
